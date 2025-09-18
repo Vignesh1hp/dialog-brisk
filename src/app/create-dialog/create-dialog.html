@@ -1,0 +1,102 @@
+<p-button (click)="showDialog()" label="Add filter" />
+
+<div class="card flex justify-center">
+  <p-dialog
+    header="Add mask/filter"
+    [modal]="true"
+    [(visible)]="visible"
+    [style]="{ width: '25rem' }"
+    (onHide)="closeDialog()"
+  >
+    <div *ngIf="step === 'list'" class="question-list">
+      <h5>Select Question</h5>
+
+      <div class="questions-container">
+        <div
+          class="question-row"
+          *ngFor="let question of questions"
+          (click)="openOptions(question)"
+        >
+          <img [src]="question.icon" alt="question-icon" class="question-icon" />
+          <span>{{ question.Qno }}</span>
+          <span>{{ question.question }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="step === 'options'" class="options-section">
+      <h5>{{ currentQuestion?.question }}</h5>
+
+      <div class="flex gap-4 mb-3">
+        <p-checkbox
+          binary="true"
+          [ngModel]="selectionMode === 'selected'"
+          (onChange)="setSelectionMode('selected')"
+           inputId="selectedMode"
+        ></p-checkbox>
+        <label for="selectedMode">Selected</label>
+        <p-checkbox
+          binary="true"
+          [ngModel]="selectionMode === 'unselected'"
+          (onChange)="setSelectionMode('unselected')"
+          inputId="unselectedMode"
+        ></p-checkbox>
+        <label for="unselectedMode">UnSelected</label>
+      </div>
+
+      <div class="options-container">
+        <div
+          class="option-row"
+          *ngFor="let opt of currentQuestion?.options"
+          (click)="toggleOption(opt.id)"
+        >
+          <p-checkbox
+            [binary]="true"
+            [ngModel]="currentQuestion?.selectedOptionIds?.includes(opt.id)"
+            (onChange)="toggleOption(opt.id)"
+          ></p-checkbox>
+          <span>{{ opt.text }}</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <p-button
+          label="Save"
+          (click)="viewSelected()"
+          styleClass="p-button-sm p-button-primary"
+        ></p-button>
+        <p-button
+          label="Cancel"
+          (click)="step = 'list'"
+          styleClass="p-button-sm p-button-secondary"
+        ></p-button>
+      </div>
+    </div>
+
+    <!-- 🔹 Step 3: Review Selected -->
+    <div *ngIf="step === 'review'" class="review-section">
+      <h5>Selected Options</h5>
+      <ng-container *ngFor="let question of questions">
+        <div class="review-item" *ngIf="question.selectedOptionIds.length">
+          <strong>Q{{ question.Qno }}:</strong> {{ question.question }}
+          <div class="chosen">→ {{ getSelectedOptionTexts(question).join(', ') }}</div>
+        </div>
+      </ng-container>
+
+      <div class="actions mt-3">
+        <p-button
+          label="Back"
+          (click)="step = 'options'"
+          styleClass="p-button-sm p-button-secondary"
+        ></p-button>
+        <p-button
+          label="Close"
+          (click)="closeDialog()"
+          styleClass="p-button-sm p-button-primary"
+        ></p-button>
+      </div>
+    </div>
+  </p-dialog>
+</div>
+
+
